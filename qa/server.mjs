@@ -1,0 +1,19 @@
+// Exercise the production bundle. The port is assigned by the OS, so parallel
+// test workers never fight for the same port. Bind to the loopback interface.
+import { preview } from "vite";
+import { fileURLToPath } from "node:url";
+import { mkdir } from "node:fs/promises";
+export const out = fileURLToPath(new URL("./results/", import.meta.url));
+
+export async function serve(run) {
+  await mkdir(out, { recursive: true });
+  const server = await preview({
+    root: fileURLToPath(new URL("../", import.meta.url)),
+    preview: { host: "127.0.0.1", port: 0, open: false },
+  });
+  try {
+    await run(server.resolvedUrls.local[0]);
+  } finally {
+    await server.close();
+  }
+}
