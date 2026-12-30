@@ -73,7 +73,7 @@ export const resources = {
   ],
   chart: [
     "Chart.js animations",
-    "Compare animation settings for different chart properties and update events.",
+    "See how charts animate when their data changes. Compare timing for individual properties and update events.",
     "www.chartjs.org/docs/latest/configuration/animations.html",
     "Implementation",
   ],

@@ -1,0 +1,66 @@
+name: Browser checks
+on:
+  workflow_dispatch:
+    inputs:
+      live:
+        description: Check the deployed GitHub Pages site
+        type: boolean
+        default: false
+  push:
+    branches: [qa/gallery-browsers, qa/live]
+
+env:
+  CHECK_PAGES: ${{ inputs.live || github.ref_name == 'qa/live' }}
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, browser: chromium }
+          - { os: ubuntu-latest, browser: webkit }
+          - { os: ubuntu-latest, browser: firefox }
+          - { os: windows-latest, browser: edge }
+          - { os: macos-15-intel, browser: safari }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npm ci --prefix qa
+      - if: runner.os == 'Linux'
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+        working-directory: qa
+      - if: matrix.browser != 'safari'
+        run: node qa/browser.mjs ${{ matrix.browser }}
+      - if: (matrix.browser == 'chromium' || matrix.browser == 'webkit') && !cancelled()
+        run: node qa/mobile.mjs ${{ matrix.browser }}
+      - if: matrix.browser == 'edge' && !cancelled()
+        run: ./qa/windows-motion.ps1
+      - if: matrix.browser == 'safari'
+        run: |
+          sudo safaridriver --enable
+          node qa/safari.mjs
+      - if: matrix.browser == 'chromium' && !cancelled()
+        run: node qa/timing.mjs
+      - if: matrix.browser == 'chromium' && !cancelled()
+        run: node qa/profile.mjs
+      - if: matrix.browser == 'chromium' && !cancelled()
+        run: node qa/audit.mjs
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always() && (matrix.browser == 'chromium' || matrix.browser == 'webkit')
+        with:
+          name: results-${{ matrix.browser }}
+          path: qa/results
+          retention-days: 7

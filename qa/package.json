@@ -1,0 +1,17 @@
+{
+  "name": "motion-index-browser-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "mobile": "node mobile.mjs",
+    "browser": "node browser.mjs",
+    "audit": "node audit.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "chrome-launcher": "1.2.3",
+    "lighthouse": "13.9.1",
+    "playwright": "1.66.1",
+    "selenium-webdriver": "4.34.0"
+  }
+}

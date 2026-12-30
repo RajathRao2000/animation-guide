@@ -682,8 +682,8 @@ function Underline({ p }) {
   const q = out(p);
   return (
     <div className="site-nav">
-      <span style={{ opacity: 1 - q * 0.6 }}>Home</span>
-      <span style={{ opacity: 0.4 + q * 0.6 }}>Work</span>
+      <span style={{ opacity: 1 - q * 0.35 }}>Home</span>
+      <span style={{ opacity: 0.65 + q * 0.35 }}>Work</span>
       <span>Studio</span>
       <span>About</span>
       <i
