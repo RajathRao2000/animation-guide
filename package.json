@@ -1,0 +1,24 @@
+{
+  "name": "motion-index",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node package-source.js && vite",
+    "build": "node package-source.js && vite build",
+    "test": "node validate.mjs"
+  },
+  "dependencies": {
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "lucide-react": "^0.511.0",
+    "@fontsource-variable/inter": "^5.2.5",
+    "@fontsource-variable/manrope": "^5.2.5",
+    "vite": "^6.3.5"
+  },
+  "devDependencies": {
+    "prettier": "^3.5.0",
+    "fflate": "^0.8.2",
+    "esbuild": "0.25.12"
+  }
+}

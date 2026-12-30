@@ -1,0 +1,6 @@
+node_modules
+dist
+.DS_Store
+*.local
+public/motion-index-react.zip
+.scene-check.mjs
