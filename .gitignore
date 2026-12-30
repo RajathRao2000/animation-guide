@@ -4,3 +4,4 @@ dist
 *.local
 public/motion-index-react.zip
 .scene-check.mjs
+qa/results/

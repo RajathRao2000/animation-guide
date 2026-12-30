@@ -86,6 +86,34 @@ await serve(async (url) => {
         );
         const time = Number(await range.inputValue());
         assert.ok(Math.abs(time - 475) < 40, "Tap to seek failed: " + time);
+        assert.ok(box.height >= 24, "Slider needs a usable touch target");
+        // Touch drag events are only available through Chromium's DevTools protocol.
+        if (engine === "chromium") {
+          const session = await context.newCDPSession(page);
+          const touch = (type, fraction) =>
+            session.send("Input.dispatchTouchEvent", {
+              type,
+              touchPoints:
+                fraction == null
+                  ? []
+                  : [
+                      {
+                        x: box.x + box.width * fraction,
+                        y: box.y + box.height / 2,
+                      },
+                    ],
+            });
+          await touch("touchStart", 0.5);
+          for (const fraction of [0.6, 0.7, 0.8])
+            await touch("touchMove", fraction);
+          await touch("touchEnd");
+          await session.detach();
+          const afterDrag = Number(await range.inputValue());
+          assert.ok(
+            afterDrag > 700 && afterDrag < 900,
+            "Drag to seek failed: " + afterDrag,
+          );
+        }
         await page.locator("dialog .main-play").tap();
         await page.locator("dialog .main-play[title=Replay]").waitFor();
         await page.locator("dialog .save").tap();

@@ -212,7 +212,7 @@ nav small {
 }
 .search input::placeholder {
   color: var(--muted);
-  opacity: 0.9;
+  opacity: 1;
 }
 .search kbd {
   font:
@@ -603,16 +603,21 @@ h1 {
 }
 .transport input {
   flex: 1;
+  width: 0;
   min-width: 42px;
   appearance: none;
   background: linear-gradient(
-    to right,
-    var(--hot) var(--played),
-    var(--line) var(--played)
-  );
-  border-radius: 10px;
-  height: 5px;
+      to right,
+      var(--hot) var(--played),
+      var(--line) var(--played)
+    )
+    center / 100% 5px no-repeat;
+  /* Keep the visual track thin and the touch target tall. */
+  height: 32px;
   accent-color: var(--hot);
+}
+.transport input::-moz-range-track {
+  background: transparent;
 }
 .transport input::-webkit-slider-thumb {
   appearance: none;
@@ -840,7 +845,8 @@ h1 {
     width: min(92vw, 620px);
   }
   .detail-grid {
-    grid-template-columns: 1fr;
+    /* The range input has an intrinsic width. Let the player shrink with the dialog. */
+    grid-template-columns: minmax(0, 1fr);
     padding: 0 22px 25px;
     gap: 22px;
   }

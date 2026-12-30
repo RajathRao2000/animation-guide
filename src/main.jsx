@@ -508,8 +508,7 @@ export function App() {
     [category, setCategory] = useState("All"),
     [style, setStyle] = useState(""),
     [query, setQuery] = useState(""),
-    [selected, setId] = useState(null),
-    [pool, setPool] = useState([]);
+    [selected, setId] = useState(null);
   const [saved, setSaved] = useLocal("mi-saves", []),
     [density, setDensity] = useLocal("mi-layout", 3),
     [dark, setDark] = useLocal("mi-dark", false);
@@ -580,7 +579,17 @@ export function App() {
             .includes(q),
         ),
   );
-  const selectedItem = items.find((i) => i.id === selected);
+  // The player and the gallery share a single filtered list. An independent
+  // snapshot would still contain entries removed while the dialog was open.
+  const selectedItem = current.find((i) => i.id === selected);
+  function toggleInPlayer() {
+    if (page === "Saved") {
+      const index = current.findIndex((item) => item.id === selected);
+      const neighbor = current[index + 1] ?? current[index - 1];
+      setId(neighbor?.id ?? null);
+    }
+    toggle(selected);
+  }
   const isEmpty = page === "Saved" && saved.length === 0;
   return (
     <>
@@ -665,7 +674,7 @@ export function App() {
                     : "Motion gallery"}
               </h1>
               {!showAll && (
-                <div className="switcher" aria-label="Collection">
+                <div className="switcher" role="group" aria-label="Collection">
                   {[
                     ["Data apps", LayoutDashboard],
                     ["Websites", Globe2],
@@ -688,7 +697,7 @@ export function App() {
             {!isEmpty && (
               <div className="filterbar">
                 {!showAll ? (
-                  <div className="chips" aria-label="Category">
+                  <div className="chips" role="group" aria-label="Category">
                     {["All", ...categories[section]].map((n) => (
                       <button
                         key={n}
@@ -737,10 +746,7 @@ export function App() {
                     item={i}
                     save={() => toggle(i.id)}
                     yes={saved.includes(i.id)}
-                    open={() => {
-                      setPool(current);
-                      setId(i.id);
-                    }}
+                    open={() => setId(i.id)}
                   />
                 ))}
               </div>
@@ -766,10 +772,10 @@ export function App() {
       {selectedItem && (
         <Detail
           item={selectedItem}
-          collection={pool}
+          collection={current}
           close={() => setId(null)}
           setId={setId}
-          save={() => toggle(selected)}
+          save={toggleInPlayer}
           yes={saved.includes(selected)}
         />
       )}
