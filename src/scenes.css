@@ -197,7 +197,7 @@
   width: 22px;
   height: 22px;
   background: #fc962b;
-  color: white;
+  color: #372000;
   font: bold 16px/1 system-ui;
   border-radius: 20px;
   transform: rotate(12deg);
@@ -646,7 +646,7 @@
   letter-spacing: -0.7px;
 }
 .vignette {
-  background: #0c201f42;
+  background: #0c201f73;
 }
 .view-title {
   position: absolute;
@@ -730,7 +730,7 @@
   position: absolute;
 }
 .menu-panel {
-  background: #fb4f31;
+  background: #c83b20;
   width: 67%;
   height: 100%;
   position: absolute;
@@ -767,6 +767,21 @@
   width: 9px;
   height: 17px;
   border-radius: 8px;
+}
+.look::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    #06091b99,
+    transparent 36%,
+    transparent 52%,
+    #06091b9c
+  );
+}
+.look .mini-nav,
+.look-text {
+  z-index: 1;
 }
 .look-text {
   font:

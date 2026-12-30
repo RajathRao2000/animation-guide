@@ -43,7 +43,22 @@ await serve(async (url) => {
           ),
         );
     };
+    // A transparent button over each preview can prevent axe from determining
+    // the color behind the text. Keep the full scan and add a second pass for
+    // the artwork alone, restoring the buttons before the next interaction.
+    const scanArtwork = async (label) => {
+      await page.locator(".gallery").screenshot({ path: out + label + ".png" });
+      const style = await page.addStyleTag({
+        content: ".media-open { visibility: hidden !important }",
+      });
+      try {
+        await scan(label);
+      } finally {
+        await style.evaluate((el) => el.remove());
+      }
+    };
     await scan("gallery");
+    await scanArtwork("data-artwork");
     await click("Filter by style: All styles");
     await scan("styles");
     await page.keyboard.press("Escape");
@@ -55,6 +70,7 @@ await serve(async (url) => {
     await click("Light mode");
     await click("Websites");
     await scan("websites");
+    await scanArtwork("website-artwork");
     await click("Resources");
     await scan("resources");
     await page.setViewportSize({ width: 360, height: 800 });

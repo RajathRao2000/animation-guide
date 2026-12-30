@@ -33,3 +33,9 @@ The gallery uses React, Lucide React, Inter and Manrope. The portrait and editor
 ## Deploy to GitHub Pages
 
 The production build uses relative asset paths, so it works both at a site root and at a project subpath like `/animation-guide/`. This repository includes a GitHub Actions workflow that tests, builds, and deploys on pushes to `main`. In the repository's Settings → Pages → Build and deployment, select **GitHub Actions** as the source. If necessary, run the workflow manually from the Actions tab.
+
+## Study the tests
+
+Start with `npm test`. Then follow [the browser testing guide](https://github.com/RajathRao2000/animation-guide/tree/main/qa) in the full repository. The in-app ZIP contains the React project and its rendering checks. Clone the repository for the browser scripts and CI configuration.
+
+For a small debugging exercise, save three demos, open the middle one from **Saved** and remove it from the player. Predict which item appears and how the counter changes. Compare `toggleInPlayer` in `src/main.jsx` with the assertions in `qa/browser.mjs`. Notice how the player and gallery both use the same filtered array.

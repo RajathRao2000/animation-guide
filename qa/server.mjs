@@ -13,6 +13,8 @@ export async function serve(run) {
     return run(url);
   }
   const server = await preview({
+    // Match static hosting so missing files return a real 404.
+    appType: "mpa",
     root: fileURLToPath(new URL("../", import.meta.url)),
     preview: { host: "127.0.0.1", port: 0, open: false },
   });
