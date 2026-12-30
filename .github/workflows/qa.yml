@@ -16,32 +16,6 @@ permissions:
   contents: read
 
 jobs:
-  mobile:
-    runs-on: ubuntu-latest
-    timeout-minutes: 12
-    strategy:
-      fail-fast: false
-      matrix:
-        engine: [chromium, webkit]
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 22
-      - run: npm ci && npm run build
-      - run: npm ci --prefix qa
-      - run: npx playwright install --with-deps ${{ matrix.engine }}
-        working-directory: qa
-      - run: npm --prefix qa run mobile -- ${{ matrix.engine }}
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-        if: always()
-        with:
-          name: mobile-${{ matrix.engine }}
-          path: qa/results
-          retention-days: 7
-
   browser:
     strategy:
       fail-fast: false
@@ -70,6 +44,8 @@ jobs:
         working-directory: qa
       - if: matrix.browser != 'safari'
         run: node qa/browser.mjs ${{ matrix.browser }}
+      - if: (matrix.browser == 'chromium' || matrix.browser == 'webkit') && !cancelled()
+        run: node qa/mobile.mjs ${{ matrix.browser }}
       - if: matrix.browser == 'edge' && !cancelled()
         run: ./qa/windows-motion.ps1
       - if: matrix.browser == 'safari'
@@ -83,8 +59,8 @@ jobs:
       - if: matrix.browser == 'chromium' && !cancelled()
         run: node qa/audit.mjs
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-        if: always() && matrix.browser == 'chromium'
+        if: always() && (matrix.browser == 'chromium' || matrix.browser == 'webkit')
         with:
-          name: audits
+          name: results-${{ matrix.browser }}
           path: qa/results
           retention-days: 7
