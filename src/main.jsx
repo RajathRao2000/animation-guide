@@ -264,7 +264,8 @@ function StyleFilter({ value, set }) {
 function Player({ item }) {
   const [speed, setSpeed] = useState(1);
   const { p, start, seek, pause, playing } = usePlayback(item, speed);
-  useEffect(() => {
+  // Start before the first paint so autoplay never flashes the end frame.
+  useLayoutEffect(() => {
     if (!reduce()) start();
   }, [start]);
   const action = playing ? "Pause" : p === 1 ? "Replay" : "Play";

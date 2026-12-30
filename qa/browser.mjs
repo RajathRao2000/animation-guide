@@ -79,6 +79,7 @@ await serve(async (url) => {
       await btn("Websites").click();
       await count(8);
       await open("Product spotlight");
+      await btn("Pause", modal).waitFor();
       await btn("Replay", modal).waitFor();
       assert.equal(await seek.inputValue(), "1100");
       await seek.press("Home");
