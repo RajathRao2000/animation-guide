@@ -53,6 +53,8 @@ await serve(async (url) => {
     await scan("dark-player");
     await click("Close");
     await click("Light mode");
+    await click("Websites");
+    await scan("websites");
     await click("Resources");
     await scan("resources");
     await page.setViewportSize({ width: 360, height: 800 });

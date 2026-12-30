@@ -7,6 +7,11 @@ export const out = fileURLToPath(new URL("./results/", import.meta.url));
 
 export async function serve(run) {
   await mkdir(out, { recursive: true });
+  if (process.env.CHECK_PAGES === "true") {
+    const url = "https://rajathrao2000.github.io/animation-guide/";
+    console.log("Testing GitHub Pages", url);
+    return run(url);
+  }
   const server = await preview({
     root: fileURLToPath(new URL("../", import.meta.url)),
     preview: { host: "127.0.0.1", port: 0, open: false },

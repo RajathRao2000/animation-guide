@@ -1,8 +1,16 @@
 name: Browser checks
 on:
   workflow_dispatch:
+    inputs:
+      live:
+        description: Check the deployed GitHub Pages site
+        type: boolean
+        default: false
   push:
-    branches: [qa/gallery-browsers]
+    branches: [qa/gallery-browsers, qa/live]
+
+env:
+  CHECK_PAGES: ${{ inputs.live || github.ref_name == 'qa/live' }}
 
 permissions:
   contents: read
@@ -43,7 +51,7 @@ jobs:
           - { os: ubuntu-latest, browser: webkit }
           - { os: ubuntu-latest, browser: firefox }
           - { os: windows-latest, browser: edge }
-          - { os: macos-latest, browser: safari }
+          - { os: macos-15, browser: safari }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 12
     steps:
@@ -68,6 +76,8 @@ jobs:
         run: |
           sudo safaridriver --enable
           node qa/safari.mjs
+      - if: matrix.browser == 'chromium' && !cancelled()
+        run: node qa/timing.mjs
       - if: matrix.browser == 'chromium' && !cancelled()
         run: node qa/profile.mjs
       - if: matrix.browser == 'chromium' && !cancelled()

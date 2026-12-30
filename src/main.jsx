@@ -105,9 +105,11 @@ const Canvas = memo(function Canvas({ item, p }) {
   const box = useRef(null);
   useLayoutEffect(() => {
     const el = box.current;
-    const size = () => el.style.setProperty("--sc", el.clientWidth / 400);
-    size();
-    const observer = new ResizeObserver(size);
+    // Read the width already measured by the browser. Reading clientWidth
+    // after writing styles on every card can force repeated layout work.
+    const observer = new ResizeObserver(([entry]) => {
+      el.style.setProperty("--sc", entry.contentRect.width / 400);
+    });
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
@@ -160,13 +162,13 @@ function Card({ item, save, yes, open }) {
           if (e.pointerType === "mouse" && !reduce() && !playing) start();
         }}
       >
+        {/* Demo text is an illustration. Give the overlaid button a separate accessible name. */}
+        <Canvas item={item} p={p} />
         <button
           className="media-open"
           aria-label={"Open " + item.name}
           onClick={open}
-        >
-          <Canvas item={item} p={p} />
-        </button>
+        />
         <button
           className="replay"
           title="Replay"
@@ -269,13 +271,14 @@ function Player({ item }) {
   const play = () => (playing ? pause() : start(p === 1 ? 0 : p));
   return (
     <div className="player">
-      <button
-        className="player-image"
-        onClick={play}
-        aria-label={action + " animation"}
-      >
+      <div className="media">
         <Canvas item={item} p={p} />
-      </button>
+        <button
+          className="player-image"
+          onClick={play}
+          aria-label={action + " animation"}
+        />
+      </div>
       <div className="transport">
         <button
           className="main-play"

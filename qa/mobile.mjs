@@ -74,6 +74,7 @@ await serve(async (url) => {
           .tap();
         assert.equal(await page.locator("article").count(), 4);
         await button("Open Line chart reveal").tap();
+        await page.locator("dialog .main-play[title=Pause]").waitFor();
         await page.locator("dialog .main-play[title=Replay]").waitFor();
         await checkLayout("player");
         await snap("player");
@@ -126,6 +127,7 @@ await serve(async (url) => {
         await button("Browse gallery").tap();
         await button("Websites").tap();
         await button("Open Product spotlight").tap();
+        await page.locator("dialog .main-play[title=Pause]").waitFor();
         await page.locator("dialog .main-play[title=Replay]").waitFor();
         await checkLayout("product");
         await snap("product");
