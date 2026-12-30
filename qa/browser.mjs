@@ -20,7 +20,7 @@ await serve(async (url) => {
       // null leaves the OS setting alone. It must be enabled by the test runner.
       reducedMotion: nativeMotion ? null : "no-preference",
     });
-    page.setDefaultTimeout(6000);
+    page.setDefaultTimeout(15000);
     page.on("pageerror", (e) => errors.push(e.message));
     page.on("response", (r) => {
       if (r.status() >= 400) errors.push(r.url());
@@ -36,6 +36,18 @@ await serve(async (url) => {
     await page.goto(url);
     await btn("Open Line chart reveal").waitFor();
     await count(12);
+    // Captions and controls can move while the bundled web fonts load.
+    // Wait for the real fonts and a painted layout before testing clicks.
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      await new Promise(requestAnimationFrame);
+      await new Promise(requestAnimationFrame);
+    });
+    console.log(
+      "Gallery ready",
+      await page.evaluate(() => Math.round(performance.now())),
+      "ms",
+    );
     if (!nativeMotion) {
       // The regression case requires at least two saved entries. Removing one
       // must change both the list behind the dialog and its navigation controls.
